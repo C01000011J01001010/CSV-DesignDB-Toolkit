@@ -137,8 +137,8 @@ def run_global_validation(
         regi_bindings = regi_data.get('bindings', {})
         
         try:
-            try: df = pd.read_csv(csv_file, encoding='utf-8-sig', dtype=str)
-            except UnicodeDecodeError: df = pd.read_csv(csv_file, encoding='cp949', dtype=str)
+            try: df = pd.read_csv(csv_file, encoding='utf-8-sig', dtype=str, keep_default_na=False, na_values=[""])
+            except UnicodeDecodeError: df = pd.read_csv(csv_file, encoding='cp949', dtype=str, keep_default_na=False, na_values=[""])
             
             rename_map = {}
             col_info = {}

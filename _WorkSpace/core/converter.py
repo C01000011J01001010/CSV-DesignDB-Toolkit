@@ -4,8 +4,16 @@ import csv
 
 def convert_xlsx_file(filepath):
     try:
-        # 헤더 없이 원본 엑셀을 통째로 읽기 (여백 포함)
-        df = pd.read_excel(filepath, header=None, dtype=str)
+        # keep_default_na=False, na_values=[""]:
+        # "None", "NULL", "NA" 같은 유효 Enum/문자열이 결측치(NaN)로 증발하는 현상 방지
+        # 실제 빈 셀("")만 NaN으로 인식
+        df = pd.read_excel(
+            filepath,
+            header=None,
+            dtype=str,
+            keep_default_na=False,
+            na_values=[""]
+        )
         if df.empty:
             return False, "빈 파일"
         
@@ -41,12 +49,20 @@ def convert_xlsx_file(filepath):
         # 4. 전체가 빈 칸인 행(Dummy row) 제거
         sliced_df.dropna(how='all', inplace=True)
         
-        # 5. CSV로 저장
+        # 5. CSV로 원자적(Atomic) 저장 (읽기 충돌 방지)
         csv_path = os.path.splitext(filepath)[0] + '.csv'
-        sliced_df.to_csv(csv_path, index=False, encoding='utf-8', quoting=csv.QUOTE_MINIMAL)
+        temp_csv_path = csv_path + '.tmp'
+        sliced_df.to_csv(temp_csv_path, index=False, encoding='utf-8', quoting=csv.QUOTE_MINIMAL)
+        os.replace(temp_csv_path, csv_path)
         
         return True, csv_path
     except Exception as e:
+        temp_csv_path = os.path.splitext(filepath)[0] + '.csv.tmp'
+        if os.path.exists(temp_csv_path):
+            try:
+                os.remove(temp_csv_path)
+            except Exception:
+                pass
         return False, str(e)
 
 def convert_ansi_csv_to_utf8(filepath):

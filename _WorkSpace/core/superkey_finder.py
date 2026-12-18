@@ -40,8 +40,8 @@ def find_super_keys(target_dir, max_combo, include_subdirs, on_log, on_progress,
         json_file = os.path.splitext(csv_file)[0] + ".csvmeta"
         
         try:
-            try: df = pd.read_csv(csv_file, encoding='utf-8-sig', dtype=str)
-            except UnicodeDecodeError: df = pd.read_csv(csv_file, encoding='cp949', dtype=str)
+            try: df = pd.read_csv(csv_file, encoding='utf-8-sig', dtype=str, keep_default_na=False, na_values=[""])
+            except UnicodeDecodeError: df = pd.read_csv(csv_file, encoding='cp949', dtype=str, keep_default_na=False, na_values=[""])
         except Exception as e:
             on_log(f"⚠️ {rel_path} 읽기 실패: {e}")
             continue
